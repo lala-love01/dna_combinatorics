@@ -4,10 +4,15 @@ from itertools import product
 from math import comb, factorial
 from io import StringIO
 import csv
+import base64
+from pathlib import Path
 
+image_path = Path(__file__).resolve().parent / "assets" / "dna_sidebar.jpg"
+with image_path.open("rb") as image_file:
+    dna_header_image = base64.b64encode(image_file.read()).decode("ascii")
 
 # ============================================================
-# 1. CONFIGURATION DE LA PAGE
+# 1. CONFIGURATION
 # ============================================================
 
 st.set_page_config(
@@ -17,98 +22,251 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-
 # ============================================================
-# 2. STYLE GRAPHIQUE
+# 2. DESIGN GRAPHIQUE
 # ============================================================
 
 st.markdown("""
 <style>
 
 .stApp {
-    background-color: #0B1120;
-    color: #F1F5F9;
+    background:
+        radial-gradient(ellipse at 12% 10%,
+            rgba(116, 72, 120, 0.42), transparent 38%),
+        radial-gradient(ellipse at 75% 85%,
+            rgba(24, 125, 165, 0.20), transparent 38%),
+        linear-gradient(115deg, #18213D 0%, #102644 48%, #071B35 100%);
+    color: #FFFFFF;
 }
 
 [data-testid="stSidebar"] {
-    background-color: #111C30;
-    border-right: 1px solid #263650;
+    background: linear-gradient(180deg, #17233F, #0B203B);
+    border-right: 1px solid rgba(135, 190, 225, 0.25);
+}
+
+[data-testid="stSidebar"] * {
+    color: #F8F5FA !important;
 }
 
 h1, h2, h3 {
-    color: #E2E8F0;
+    color: #FFFFFF;
 }
 
 p, label, .stMarkdown {
-    color: #CBD5E1;
-}
-
-.main-title {
-    font-size: 42px;
-    font-weight: 800;
-    color: #67E8F9;
-    margin-bottom: 5px;
-}
-
-.subtitle {
-    color: #94A3B8;
-    font-size: 17px;
-    margin-bottom: 25px;
+    color: #E5EAF4;
 }
 
 .info-card {
-    background: linear-gradient(135deg, #172A46, #172554);
+    background: linear-gradient(
+        120deg,
+        rgba(65, 66, 105, 0.80),
+        rgba(15, 49, 79, 0.92)
+    );
     padding: 22px;
-    border-radius: 15px;
-    border: 1px solid #29466B;
-    margin-bottom: 15px;
+    border-radius: 17px;
+    border: 1px solid rgba(112, 199, 230, 0.35);
+    margin-bottom: 18px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.16);
 }
 
 .metric-card {
-    background-color: #172A46;
+    background: linear-gradient(145deg, #253653, #142B49);
     padding: 20px;
-    border-radius: 14px;
-    border: 1px solid #29466B;
+    border-radius: 15px;
+    border: 1px solid rgba(135, 190, 225, 0.30);
     text-align: center;
 }
 
 .metric-label {
-    color: #94A3B8;
+    color: #C0D4E7;
     font-size: 14px;
 }
 
 .metric-value {
-    color: #67E8F9;
+    color: #F28BA8;
     font-size: 27px;
     font-weight: bold;
 }
 
 .sequence {
-    background-color: #172A46;
-    color: #67E8F9;
+    background: linear-gradient(120deg, #203B5D, #16324F);
+    color: #69E2F4;
     padding: 10px 15px;
     border-radius: 8px;
     margin: 5px;
     display: inline-block;
     font-family: monospace;
     font-size: 15px;
+    border: 1px solid rgba(105, 226, 244, 0.25);
 }
 
-div.stButton > button {
-    background: linear-gradient(90deg, #0891B2, #6366F1);
-    color: white;
-    border: none;
-    border-radius: 10px;
-    padding: 10px 25px;
-    font-weight: bold;
+div.stButton > button,
+div.stDownloadButton > button {
+    background: linear-gradient(90deg, #E9789D, #B47DC2, #32BBD5) !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 11px !important;
+    padding: 10px 20px !important;
+    font-weight: 700 !important;
     width: 100%;
+    transition: all 0.3s ease !important;
 }
 
-div.stButton > button:hover {
-    background: linear-gradient(90deg, #0E7490, #4F46E5);
+div.stButton > button:hover,
+div.stDownloadButton > button:hover {
+    background: linear-gradient(90deg, #F28BA8, #A78BDA, #55D8EB) !important;
+    color: #FFFFFF !important;
+    transform: translateY(-2px);
+}
+
+div[data-testid="stNumberInput"] button {
+    background: linear-gradient(135deg, #E9789D, #B47DC2, #32BBD5) !important;
+    border: none !important;
+    color: #FFFFFF !important;
+}
+
+div[data-testid="stNumberInput"] button svg {
+    fill: #FFFFFF !important;
+    color: #FFFFFF !important;
+}
+
+.stNumberInput input {
+    background-color: #203653;
     color: white;
 }
 
+div[data-testid="stSelectbox"] [data-baseweb="select"] > div {
+    background: linear-gradient(90deg, #E9789D, #B47DC2, #32BBD5) !important;
+    border: none !important;
+    border-radius: 11px !important;
+    color: #FFFFFF !important;
+}
+
+div[data-testid="stSelectbox"] [data-baseweb="select"] * {
+    color: #0B203B !important;
+    -webkit-text-fill-color: #0B203B !important;
+}
+
+[data-baseweb="popover"],
+[data-baseweb="menu"] {
+    background: #172B49 !important;
+}
+
+[role="option"] {
+    background: #172B49 !important;
+    color: #FFFFFF !important;
+}
+
+[role="option"]:hover {
+    background: #B47DC2 !important;
+    color: #FFFFFF !important;
+}
+
+div[data-testid="stMetric"] {
+    background: linear-gradient(145deg, #253653, #142B49);
+    border: 1px solid rgba(135, 190, 225, 0.30);
+    padding: 15px;
+    border-radius: 14px;
+}
+
+[data-testid="stMainBlockContainer"] {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+}
+
+[data-testid="stVerticalBlock"] {
+    gap: 0.7rem !important;
+}
+
+.info-card {
+    padding: 14px 22px !important;
+    margin-top: 0 !important;
+    margin-bottom: 8px !important;
+}
+
+.info-card h2 {
+    margin-top: 5px !important;
+    margin-bottom: 8px !important;
+    font-size: 27px !important;
+}
+
+.info-card p {
+    margin-bottom: 5px !important;
+}
+
+h3 {
+    margin-top: 8px !important;
+    margin-bottom: 5px !important;
+}
+
+div[data-testid="stMetric"] {
+    padding: 10px 15px !important;
+}
+
+hr {
+    border-color: rgba(160, 194, 225, 0.25);
+    margin-top: 10px !important;
+    margin-bottom: 10px !important;
+}
+
+h2, h3 {
+    padding-top: 0 !important;
+}
+
+footer {
+    visibility: hidden;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+st.markdown(f"""
+<style>
+header[data-testid="stHeader"] {{
+    background: #FFFFFF !important;
+    height: 88px !important;
+    position: relative;
+}}
+
+header[data-testid="stHeader"]::before {{
+    content: "";
+    position: absolute;
+    left: 30px;
+    top: 10px;
+    width: 68px;
+    height: 68px;
+    background-image: url("data:image/jpeg;base64,{dna_header_image}");
+    background-size: cover;
+    background-position: center;
+    border-radius: 10px;
+}}
+
+header[data-testid="stHeader"]::after {{
+    content: "DNA SEQUENCE GENERATOR";
+    position: absolute;
+    left: 115px;
+    top: 24px;
+    color: #18213D;
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}}
+
+@media (max-width: 600px) {{
+    header[data-testid="stHeader"]::before {{
+        left: 12px;
+        width: 52px;
+        height: 52px;
+        top: 18px;
+    }}
+
+    header[data-testid="stHeader"]::after {{
+        left: 74px;
+        top: 31px;
+        font-size: 17px;
+        letter-spacing: 0.5px;
+    }}
+}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -140,6 +298,7 @@ def calculate_count(choice, n, k=None):
         return (4 ** n - 2 ** n) // 2
 
     elif choice == "D":
+
         if n == 0:
             return 1
 
@@ -157,6 +316,7 @@ def calculate_count(choice, n, k=None):
         return previous
 
     elif choice == "E":
+
         values = [1, 4, 16]
 
         if n <= 2:
@@ -169,6 +329,7 @@ def calculate_count(choice, n, k=None):
         return values[n]
 
     elif choice == "F":
+
         return factorial(10) // (
             factorial(2) *
             factorial(4) *
@@ -177,6 +338,7 @@ def calculate_count(choice, n, k=None):
         )
 
     elif choice == "G":
+
         if k is None or k < 0 or k > n:
             return 0
 
@@ -189,8 +351,8 @@ def calculate_count(choice, n, k=None):
 
 def generate_sequences(choice, n, k=None):
 
-    # Génération des mots sur l'alphabet ADN
     if choice in ["A", "B", "C", "D", "E", "G"]:
+
         for letters in product(DNA, repeat=n):
 
             sequence = "".join(letters)
@@ -220,7 +382,6 @@ def generate_sequences(choice, n, k=None):
                 if gc_count == k:
                     yield sequence
 
-    # Ensemble F : composition imposée
     elif choice == "F":
 
         for letters in product(DNA, repeat=10):
@@ -294,15 +455,16 @@ SETS = {
 with st.sidebar:
 
     st.markdown("## 🧬 DNA LAB")
-
-    st.caption("Combinatorics Mini-Project")
+    st.caption("COMBINATORICS MINI-PROJECT")
+    st.caption("ALCIMA & Gracia GOKAR")
+    st.caption("M1 HEALTH - IA")
 
     st.markdown("---")
 
     choice = st.selectbox(
         "Choose a DNA sequence set",
         options=list(SETS.keys()),
-        format_func=lambda x: f"{x} — {SETS[x]['title']}"
+        format_func=lambda x: f"{x} - {SETS[x]['title']}"
     )
 
     st.markdown("---")
@@ -341,27 +503,15 @@ with st.sidebar:
     st.markdown("---")
 
     st.caption("DNA alphabet: A · C · G · T")
-
     st.caption("Developed with Python and Streamlit")
 
 
 # ============================================================
-# 8. TITRE PRINCIPAL
+# 8. TITRE PRINCIPAL (AFFICHE DANS L'ENTETE)
 # ============================================================
 
-st.markdown(
-    '<div class="main-title">🧬 DNA Sequence Generator</div>',
-    unsafe_allow_html=True
-)
-
-st.markdown(
-    '<div class="subtitle">Explore DNA sequences through combinatorics</div>',
-    unsafe_allow_html=True
-)
-
-
 # ============================================================
-# 9. PRESENTATION DE L'ENSEMBLE
+# 9. MAIN - PRESENTATION DE L'ENSEMBLE
 # ============================================================
 
 selected_set = SETS[choice]
@@ -378,14 +528,14 @@ st.markdown(
 
 
 # ============================================================
-# 10. CALCUL MATHEMATIQUE
+# 10. MAIN - CALCUL MATHEMATIQUE
 # ============================================================
 
 mathematical_count = calculate_count(choice, int(n), k)
 
 
 # ============================================================
-# 11. AFFICHAGE DES FORMULES
+# 11. MAIN - FORMULES MATHEMATIQUES
 # ============================================================
 
 st.markdown("### 📐 Mathematical formula")
@@ -400,7 +550,7 @@ elif choice == "E":
 
 
 # ============================================================
-# 12. PARAMETRES ET RESULTATS
+# 12. MAIN - PARAMETRES ET STATISTIQUES
 # ============================================================
 
 col1, col2, col3 = st.columns(3)
@@ -416,12 +566,12 @@ with col3:
 
 
 # ============================================================
-# 13. GENERATION ET COMPTAGE
+# 13. MAIN - GENERATION ET COMPTAGE
 # ============================================================
 
 st.markdown("---")
 
-st.markdown("### 🚀 Generate DNA sequences")
+st.markdown("Generate DNA sequences")
 
 st.write(
     "Click the button below to generate the sequences "
@@ -436,7 +586,7 @@ if st.button("🧬 Generate sequences"):
             f"The theoretical number of sequences is "
             f"{mathematical_count:,}. This is too large for "
             f"the application's verification counter. "
-            f"Reduce n to {n - 1} or choose another set."
+            f"Please reduce n or choose another set."
         )
 
     else:
@@ -455,7 +605,8 @@ if st.button("🧬 Generate sequences"):
 
         st.success("Generation completed successfully!")
 
-        # Résultats
+        # RESULTATS
+
         result1, result2 = st.columns(2)
 
         with result1:
@@ -470,21 +621,23 @@ if st.button("🧬 Generate sequences"):
                 f"{generated_count:,}"
             )
 
-        # Vérification
+        # VERIFICATION
+
         if mathematical_count == generated_count:
 
             st.success(
-                "Mathematical result = Generated list count"
+                "✅ Mathematical result = Generated list count"
             )
 
         else:
 
             st.error(
-                "The two counts are different. Please verify the algorithm."
+                "❌ The two counts are different. Please verify the algorithm."
             )
 
-        # Affichage des premières séquences
-        st.markdown("### 🔬 Generated sequences")
+        # AFFICHAGE DES SEQUENCES
+
+        st.markdown(" Generated sequences")
 
         st.caption(
             f"Showing the first {min(PREVIEW_LIMIT, generated_count)} "
@@ -503,9 +656,13 @@ if st.button("🧬 Generate sequences"):
 
                 if index < len(preview):
 
-                    column.code(preview[index])
+                    column.markdown(
+                        f'<div class="sequence">{preview[index]}</div>',
+                        unsafe_allow_html=True
+                    )
 
-        # Téléchargement CSV
+        # TELECHARGEMENT CSV
+
         if generated_count <= MAX_DOWNLOAD:
 
             output = StringIO()
@@ -532,7 +689,7 @@ if st.button("🧬 Generate sequences"):
 
 
 # ============================================================
-# 14. INFORMATIONS DU PROJET
+# 14. MAIN - INFORMATIONS DU PROJET
 # ============================================================
 
 st.markdown("---")
@@ -557,8 +714,29 @@ with st.expander("ℹ️ About this project"):
     T = Thymine
     """)
 
+
+# ============================================================
+# 15. MAIN - PIED DE PAGE
+# ============================================================
+
 st.markdown(
-    "<center><small>DNA Sequence Generator · Python & Streamlit</small></center>",
+    """
+    <div style="
+        text-align:center;
+        padding:25px 10px;
+        color:#B9D9EF;
+        font-size:13px;
+    ">
+        🧬 DNA SEQUENCE GENERATOR
+        <br>
+        <span style="color:#F28BA8;">
+            COMBINATORICS MINI-PROJECT
+        </span>
+        <br><br>
+        Dieula ALCIMA & Gracia GOKAR
+        <br>
+        M1 HEALTH - IA
+    </div>
+    """,
     unsafe_allow_html=True
 )
-
