@@ -454,9 +454,9 @@ SETS = {
 
 with st.sidebar:
 
-    st.markdown("## 🧬 DNA LAB")
+    st.markdown("## 🧬 DNA Sequence Generator")
     st.caption("COMBINATORICS MINI-PROJECT")
-    st.caption("ALCIMA & Gracia GOKAR")
+    st.caption("ALCIMA Dieula & Gracia GOKAR")
     st.caption("M1 HEALTH - IA")
 
     st.markdown("---")
@@ -503,7 +503,7 @@ with st.sidebar:
     st.markdown("---")
 
     st.caption("DNA alphabet: A · C · G · T")
-    st.caption("Developed with Python and Streamlit")
+   
 
 
 # ============================================================
